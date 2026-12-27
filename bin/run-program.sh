@@ -1,0 +1,26 @@
+#!/usr/bin/env sh
+
+# Synopsis:
+# Run a program once.
+# The program talks to its caller over the two named pipes in INTEROP_CALLS and INTEROP_REPLIES.
+
+# Arguments:
+# $1: path to the folder that holds main.ps1
+
+# Output:
+# The program's own output and exit code.
+
+# Example:
+# INTEROP_CALLS=path/to/calls INTEROP_REPLIES=path/to/replies ./bin/run-program.sh path/to/program/folder/
+
+if [ -z "$1" ]; then
+    echo "usage: ./bin/run-program.sh path/to/program/folder/"
+    exit 1
+fi
+
+cd "$1" || exit 1
+
+# Keep colour codes out of PowerShell's error messages
+export TERM=dumb
+
+exec pwsh -NoLogo -NoProfile -NonInteractive -File main.ps1
