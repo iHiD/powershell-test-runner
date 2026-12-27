@@ -90,4 +90,34 @@ check "each line that runs and each variable it changes are sent" lines \
     '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t12\n@line_started\t3\n@variable_changed\t3\tsteps\t2\n@line_started\t4\n@variable_changed\t4\ttaken\t0\n@line_started\t5\n@variable_changed\t5\ti\t1\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t1\n@line_started\t5\n@variable_changed\t5\ti\t2\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t2\n@line_started\t9\n@variable_changed\t12\ttotal\t2\n@line_started\t13\ncan_move\t13\nturn_right\t13\n@line_started\t14\n@line_started\t3\n@variable_changed\t3\tsteps\t1\n@line_started\t4\n@variable_changed\t4\ttaken\t0\n@line_started\t5\n@variable_changed\t5\ti\t1\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t1\n@line_started\t9\n@variable_changed\t14\ttotal\t3\n@line_started\t15' "total 3" 0 \
     'ok' 'ok' 'ok' 'ok\tfalse' 'ok' 'ok' 'ok'
 
+# The trace stops after 10,000 lines, and the program carries on.
+name="the lines stop being sent after 10,000"
+work_dir=$(mktemp -d)
+mkfifo "${work_dir}/calls" "${work_dir}/replies"
+exec 3<> "${work_dir}/calls" 4<> "${work_dir}/replies"
+INTEROP_CALLS="${work_dir}/calls" INTEROP_REPLIES="${work_dir}/replies" \
+    bin/run-program.sh "$(realpath program-tests/line-limit)" > "${work_dir}/output" 2>&1 &
+pid=$!
+(
+    while IFS= read -r line <&3; do
+        echo "${line}" >> "${work_dir}/received"
+        case "${line}" in @*) continue ;; esac
+        printf 'ok\n' >&4
+    done
+) &
+caller=$!
+wait "${pid}"
+kill "${caller}"
+wait "${caller}" 2> /dev/null
+exec 3<&- 4>&-
+started=$(grep -c '^@line_started' "${work_dir}/received")
+ending=$(tail -n 2 "${work_dir}/received" | tr '\t\n' ' |')
+if [ "${started}" = 10000 ] && [ "${ending}" = '@lines_stopped 3|move 6|' ]; then
+    echo "${name}: passed"
+else
+    echo "${name}: failed"
+    echo "expected 10000 lines, then '@lines_stopped 3|move 6|', got ${started} lines, then '${ending}'"
+    exit_code=1
+fi
+
 exit ${exit_code}
