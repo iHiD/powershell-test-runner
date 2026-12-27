@@ -68,22 +68,25 @@ check() {
 }
 
 check "calls carry their lines and replies reach the program" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3\ncan_move\t4\nturn_left\t5' "finished" 3 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.structured_errors\nprogram_started\t1\nmove\t3\ncan_move\t4\nturn_left\t5' "finished" 3 \
     'ok' 'ok' 'ok\ttrue' 'ok'
 
 check "a false reply takes the other branch" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3\ncan_move\t4\nturn_right\t7' "finished" 3 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.structured_errors\nprogram_started\t1\nmove\t3\ncan_move\t4\nturn_right\t7' "finished" 3 \
     'ok' 'ok' 'ok\tfalse' 'ok'
 
 check "an error reply stops the program with exit code 1" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3' "" 1 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.structured_errors\nprogram_started\t1\nmove\t3' "" 1 \
     'ok' 'error\tYou walked into a wall'
 
 check "a done reply stops the program with exit code 0" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3' "" 0 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.structured_errors\nprogram_started\t1\nmove\t3' "" 0 \
     'ok' 'done'
 
 check "a syntax error names its line and runs nothing" syntax-error \
-    '@launched\ttests.results_per_test\tprograms.stdout' "main.ps1:3" 1
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.structured_errors\n@error_raised\tsyntax\t3\tParseError\tMissing closing '"'}'"' in statement block or type definition.\tfile\tmain.ps1\tstart_column\t12\tend_line\t3\tend_column\t13\traw\tmain.ps1:3: Missing closing '"'}'"' in statement block or type definition.' "main.ps1:3" 1
+
+check "an error that nothing catches is sent with its place and its stack" runtime-error \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.structured_errors\nprogram_started\t1\nmove\t5\n@error_raised\truntime\t3\tDivideByZeroException\tAttempted to divide by zero.\tfile\tmain.ps1\tstart_column\t3\tend_line\t3\tend_column\t14\traw\tRuntimeException: main.ps1:3\\nLine |\\n   3 |    $x = $n / 0\\n     |    ~~~~~~~~~~~\\n     | Attempted to divide by zero.\n@error_frame_added\t3\tmain.ps1\tboom\n@error_frame_added\t6\tmain.ps1\t' "Attempted to divide by zero." 1
 
 exit ${exit_code}
