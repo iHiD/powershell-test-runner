@@ -22,12 +22,15 @@ fi
 # the pipe until it closes also reads the program's calls.
 if [ -n "${INTEROP_CALLS:-}" ]; then
     exec 9> "${INTEROP_CALLS}"
-    printf '@launched\ttests.results_per_test\tprograms.stdout\n' >&9
+    printf '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n' >&9
 fi
+
+# program/trace-lines.ps1 runs main.ps1 and sends each line of it that runs to the caller.
+program_dir="$(cd "$(dirname "$0")/../program" && pwd)"
 
 cd "$1" || exit 1
 
 # Keep colour codes out of PowerShell's error messages
 export TERM=dumb
 
-exec pwsh -NoLogo -NoProfile -NonInteractive -File main.ps1
+exec pwsh -NoLogo -NoProfile -NonInteractive -File "${program_dir}/trace-lines.ps1"

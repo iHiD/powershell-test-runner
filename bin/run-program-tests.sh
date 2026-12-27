@@ -68,22 +68,26 @@ check() {
 }
 
 check "calls carry their lines and replies reach the program" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3\ncan_move\t4\nturn_left\t5' "finished" 3 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3\n@line_started\t4\ncan_move\t4\n@line_started\t5\nturn_left\t5\n@line_started\t9\n@line_started\t10' "finished" 3 \
     'ok' 'ok' 'ok\ttrue' 'ok'
 
 check "a false reply takes the other branch" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3\ncan_move\t4\nturn_right\t7' "finished" 3 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3\n@line_started\t4\ncan_move\t4\n@line_started\t7\nturn_right\t7\n@line_started\t9\n@line_started\t10' "finished" 3 \
     'ok' 'ok' 'ok\tfalse' 'ok'
 
 check "an error reply stops the program with exit code 1" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3' "" 1 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3' "" 1 \
     'ok' 'error\tYou walked into a wall'
 
 check "a done reply stops the program with exit code 0" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3' "" 0 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3' "" 0 \
     'ok' 'done'
 
 check "a syntax error names its line and runs nothing" syntax-error \
-    '@launched\ttests.results_per_test\tprograms.stdout' "main.ps1:3" 1
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines' "main.ps1:3" 1
+
+check "each line that runs and each variable it changes are sent" lines \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t12\n@line_started\t3\n@variable_changed\t3\tsteps\t2\n@line_started\t4\n@variable_changed\t4\ttaken\t0\n@line_started\t5\n@variable_changed\t5\ti\t1\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t1\n@line_started\t5\n@variable_changed\t5\ti\t2\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t2\n@line_started\t9\n@variable_changed\t12\ttotal\t2\n@line_started\t13\ncan_move\t13\nturn_right\t13\n@line_started\t14\n@line_started\t3\n@variable_changed\t3\tsteps\t1\n@line_started\t4\n@variable_changed\t4\ttaken\t0\n@line_started\t5\n@variable_changed\t5\ti\t1\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t1\n@line_started\t9\n@variable_changed\t14\ttotal\t3\n@line_started\t15' "total 3" 0 \
+    'ok' 'ok' 'ok' 'ok\tfalse' 'ok' 'ok' 'ok'
 
 exit ${exit_code}
