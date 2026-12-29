@@ -68,27 +68,33 @@ check() {
 }
 
 check "calls carry their lines and replies reach the program" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3\n@line_started\t4\ncan_move\t4\n@line_started\t5\nturn_left\t5\n@line_started\t9\n@line_started\t10' "finished" 3 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\tprograms.stdout_per_line\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3\n@line_started\t4\ncan_move\t4\n@line_started\t5\nturn_left\t5\n@line_started\t9\n@stdout_written\t9\tfinished\\n\n@line_started\t10' "" 3 \
     'ok' 'ok' 'ok\ttrue' 'ok'
 
 check "a false reply takes the other branch" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3\n@line_started\t4\ncan_move\t4\n@line_started\t7\nturn_right\t7\n@line_started\t9\n@line_started\t10' "finished" 3 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\tprograms.stdout_per_line\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3\n@line_started\t4\ncan_move\t4\n@line_started\t7\nturn_right\t7\n@line_started\t9\n@stdout_written\t9\tfinished\\n\n@line_started\t10' "" 3 \
     'ok' 'ok' 'ok\tfalse' 'ok'
 
 check "an error reply stops the program with exit code 1" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3' "" 1 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\tprograms.stdout_per_line\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3' "" 1 \
     'ok' 'error\tYou walked into a wall'
 
 check "a done reply stops the program with exit code 0" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3' "" 0 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\tprograms.stdout_per_line\n@line_started\t1\nprogram_started\t1\n@line_started\t3\nmove\t3' "" 0 \
     'ok' 'done'
 
 check "a syntax error names its line and runs nothing" syntax-error \
-    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines' "main.ps1:3" 1
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\tprograms.stdout_per_line\n@error_raised\tsyntax\t3\tParseError\tMissing closing '"'}'"' in statement block or type definition.\tfile\tmain.ps1\tstart_column\t12\tend_line\t3\tend_column\t13\traw\tmain.ps1:3: Missing closing '"'}'"' in statement block or type definition.' "main.ps1:3" 1
 
 check "each line that runs and each variable it changes are sent" lines \
-    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n@line_started\t1\nprogram_started\t1\n@line_started\t12\n@line_started\t3\n@variable_changed\t3\tsteps\t2\n@line_started\t4\n@variable_changed\t4\ttaken\t0\n@line_started\t5\n@variable_changed\t5\ti\t1\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t1\n@line_started\t5\n@variable_changed\t5\ti\t2\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t2\n@line_started\t9\n@variable_changed\t12\ttotal\t2\n@line_started\t13\ncan_move\t13\nturn_right\t13\n@line_started\t14\n@line_started\t3\n@variable_changed\t3\tsteps\t1\n@line_started\t4\n@variable_changed\t4\ttaken\t0\n@line_started\t5\n@variable_changed\t5\ti\t1\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t1\n@line_started\t9\n@variable_changed\t14\ttotal\t3\n@line_started\t15' "total 3" 0 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\tprograms.stdout_per_line\n@line_started\t1\nprogram_started\t1\n@line_started\t12\n@line_started\t3\n@variable_changed\t3\tsteps\t2\n@line_started\t4\n@variable_changed\t4\ttaken\t0\n@line_started\t5\n@variable_changed\t5\ti\t1\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t1\n@line_started\t5\n@variable_changed\t5\ti\t2\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t2\n@line_started\t9\n@variable_changed\t12\ttotal\t2\n@line_started\t13\ncan_move\t13\nturn_right\t13\n@line_started\t14\n@line_started\t3\n@variable_changed\t3\tsteps\t1\n@line_started\t4\n@variable_changed\t4\ttaken\t0\n@line_started\t5\n@variable_changed\t5\ti\t1\n@line_started\t6\nmove\t6\n@line_started\t7\n@variable_changed\t7\ttaken\t1\n@line_started\t9\n@variable_changed\t14\ttotal\t3\n@line_started\t15\n@stdout_written\t15\ttotal 3\\n' "" 0 \
     'ok' 'ok' 'ok' 'ok\tfalse' 'ok' 'ok' 'ok'
+
+check "an error that nothing catches is sent with its place and its stack" runtime-error \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\tprograms.stdout_per_line\n@line_started\t1\nprogram_started\t1\n@line_started\t5\nmove\t5\n@line_started\t6\n@line_started\t2\n@variable_changed\t2\tn\t3\n@line_started\t3\n@error_raised\truntime\t3\tDivideByZeroException\tAttempted to divide by zero.\tfile\tmain.ps1\tstart_column\t3\tend_line\t3\tend_column\t14\traw\tRuntimeException: main.ps1:3\\nLine |\\n   3 |    $x = $n / 0\\n     |    ~~~~~~~~~~~\\n     | Attempted to divide by zero.\n@error_frame_added\t3\tmain.ps1\tboom\n@error_frame_added\t6\tmain.ps1\t' "Attempted to divide by zero." 1
+
+check "each print is sent with its line in place of the output" output \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\tprograms.stdout_per_line\n@line_started\t1\nprogram_started\t1\n@line_started\t5\n@stdout_written\t5\tfirst\\n\n@line_started\t6\n@line_started\t2\n@variable_changed\t2\tword\t'"'hi'"'\n@line_started\t3\n@stdout_written\t3\tsaid hi\\n\n@line_started\t7\n@line_started\t2\n@variable_changed\t2\tword\t'"'nothing'"'\n@line_started\t3\n@variable_changed\t7\tquiet\t'"'said nothing'"'\n@line_started\t8\n@stdout_written\t8\ton\n@line_started\t9\nmove\t9\n@line_started\t10\n@stdout_written\t10\t the screen\\n\n@line_started\t11\n@stdout_written\t11\t1\\n\n@stdout_written\t11\ttab\\there\\n' "" 0
 
 # The trace stops after 10,000 lines, and the program carries on.
 name="the lines stop being sent after 10,000"

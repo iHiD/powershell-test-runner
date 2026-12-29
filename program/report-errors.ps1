@@ -89,7 +89,7 @@ $global:LASTEXITCODE = 0
 # Dot-sourcing runs main.ps1 in this file's scope. An `exit` in main.ps1 comes
 # back here with its exit code.
 try {
-    . "$PWD/main.ps1"
+    . "$PSScriptRoot/stdout-per-line.ps1"
 } catch {
     if ($global:__ReportErrors -and $_.Exception -isnot [System.Management.Automation.ParseException]) {
         $global:__ReportErrors.RuntimeError($_)

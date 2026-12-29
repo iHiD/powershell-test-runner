@@ -55,7 +55,7 @@ The script sets `TERM=dumb`, which keeps colour codes out of PowerShell's error 
 PowerShell is interpreted, so the runner has no build script.
 `bin/run-program-tests.sh` tests the script with the programs in `program-tests`, and `bin/run-tests-in-docker.sh` runs it after the golden tests.
 
-`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `programs.stdout` and `programs.executed_lines`, separated by tabs.
+`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `programs.stdout`, `programs.executed_lines`, `programs.structured_errors` and `programs.stdout_per_line`, separated by tabs.
 
 While the program runs, the runner sends each line of `main.ps1` before it runs, as `@line_started` and the line.
 Before the next line starts, the runner sends each variable the line changed, as `@variable_changed`, the line, the name and the value, cut to 100 characters.
@@ -68,6 +68,28 @@ The variables are the names `main.ps1` uses, as each line sees them.
 PowerShell also stops on a line that only opens or closes a block, such as `} else {`, and the runner doesn't send those lines.
 A `foreach` or `for` line is sent again each time its body starts over, with the variable the loop set.
 Several commands on one line are one run of it.
+
+If `main.ps1` doesn't parse, the runner sends `@error_raised` for each problem PowerShell finds, with the kind `syntax`, the line, the type `ParseError`, the message, and `file`, `start_column`, `end_line`, `end_column` and `raw`.
+If the program stops with an error that nothing catches, the runner sends `@error_raised` with the kind `runtime`, then one `@error_frame_added` for each place in `main.ps1` that was running, innermost first.
+The type is the exception's class, or the class of the .NET exception that PowerShell wrapped, such as `DivideByZeroException`.
+The columns are the part of the line that PowerShell underlines, and `raw` is the text PowerShell prints, without the program's folder.
+
+`bin/run-program.sh` runs `program/report-errors.ps1` in place of `main.ps1`.
+It checks that `main.ps1` parses, then dot-sources it inside a `try`, and throws the error again once it has sent it, so PowerShell prints it and exits with code 1 as before.
+The interop layer's stop with `[Environment]::Exit` sends no error.
+PowerShell prints nothing for some syntax errors at the end of the file, such as a missing `)`, but the runner still sends them.
+
+Each thing the program prints reaches the caller as `@stdout_written`, with the line of `main.ps1` that printed it and the text, in order with the world's calls.
+A print inside a function names the line in the function, and a print from another file names the line in `main.ps1` that led there.
+The text goes to the pipe in place of the program's output.
+
+`bin/run-program.sh` runs `program/stdout-per-line.ps1` in place of `main.ps1`.
+It dot-sources `main.ps1` into a `ForEach-Object`, which gets each thing the program outputs while `main.ps1` is still on the line that output it, and formats it with `Out-String` as PowerShell would print it.
+A table is formatted for each object on its own, so a list of objects repeats its headings.
+`Write-Host` gets a function of the same name in its place, which sends its text.
+A write to `[Console]` and a subprocess's output still go to the program's output.
+
+`program/report-errors.ps1` runs `program/stdout-per-line.ps1` in place of `main.ps1`, and that runs `program/trace-lines.ps1`, so all three dot-source into one scope.
 
 [test-runners]: https://github.com/exercism/docs/tree/main/building/tooling/test-runners
 [golden]: https://ro-che.info/articles/2017-12-04-golden-tests
