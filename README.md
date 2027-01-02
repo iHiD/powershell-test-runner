@@ -55,7 +55,17 @@ The script sets `TERM=dumb`, which keeps colour codes out of PowerShell's error 
 PowerShell is interpreted, so the runner has no build script.
 `bin/run-program-tests.sh` tests the script with the programs in `program-tests`, and `bin/run-tests-in-docker.sh` runs it after the golden tests.
 
-`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test` and `programs.stdout`, separated by tabs.
+`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `programs.stdout` and `programs.stdout_per_line`, separated by tabs.
+
+Each thing the program prints reaches the caller as `@stdout_written`, with the line of `main.ps1` that printed it and the text, in order with the world's calls.
+A print inside a function names the line in the function, and a print from another file names the line in `main.ps1` that led there.
+The text goes to the pipe in place of the program's output.
+
+`bin/run-program.sh` runs `program/stdout-per-line.ps1` in place of `main.ps1`.
+It dot-sources `main.ps1` into a `ForEach-Object`, which gets each thing the program outputs while `main.ps1` is still on the line that output it, and formats it with `Out-String` as PowerShell would print it.
+A table is formatted for each object on its own, so a list of objects repeats its headings.
+`Write-Host` gets a function of the same name in its place, which sends its text.
+A write to `[Console]` and a subprocess's output still go to the program's output.
 
 [test-runners]: https://github.com/exercism/docs/tree/main/building/tooling/test-runners
 [golden]: https://ro-che.info/articles/2017-12-04-golden-tests

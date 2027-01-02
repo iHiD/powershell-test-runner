@@ -68,22 +68,25 @@ check() {
 }
 
 check "calls carry their lines and replies reach the program" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3\ncan_move\t4\nturn_left\t5' "finished" 3 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.stdout_per_line\nprogram_started\t1\nmove\t3\ncan_move\t4\nturn_left\t5\n@stdout_written\t9\tfinished\\n' "" 3 \
     'ok' 'ok' 'ok\ttrue' 'ok'
 
 check "a false reply takes the other branch" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3\ncan_move\t4\nturn_right\t7' "finished" 3 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.stdout_per_line\nprogram_started\t1\nmove\t3\ncan_move\t4\nturn_right\t7\n@stdout_written\t9\tfinished\\n' "" 3 \
     'ok' 'ok' 'ok\tfalse' 'ok'
 
 check "an error reply stops the program with exit code 1" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3' "" 1 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.stdout_per_line\nprogram_started\t1\nmove\t3' "" 1 \
     'ok' 'error\tYou walked into a wall'
 
 check "a done reply stops the program with exit code 0" maze \
-    '@launched\ttests.results_per_test\tprograms.stdout\nprogram_started\t1\nmove\t3' "" 0 \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.stdout_per_line\nprogram_started\t1\nmove\t3' "" 0 \
     'ok' 'done'
 
 check "a syntax error names its line and runs nothing" syntax-error \
-    '@launched\ttests.results_per_test\tprograms.stdout' "main.ps1:3" 1
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.stdout_per_line' "main.ps1:3" 1
+
+check "each print is sent with its line in place of the output" output \
+    '@launched\ttests.results_per_test\tprograms.stdout\tprograms.stdout_per_line\nprogram_started\t1\n@stdout_written\t5\tfirst\\n\n@stdout_written\t3\tsaid hi\\n\n@stdout_written\t8\ton\nmove\t9\n@stdout_written\t10\t the screen\\n\n@stdout_written\t11\t1\\n\n@stdout_written\t11\ttab\\there\\n' "" 0
 
 exit ${exit_code}
