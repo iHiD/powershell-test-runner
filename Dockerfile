@@ -1,5 +1,8 @@
 FROM mcr.microsoft.com/powershell:7.5-alpine-3.20@sha256:a6beeddb2fcf45547c9099fba091ce231e51aa374fe62ecc182f7c28b69a6cbf
 
+# PowerShell sends usage data to Microsoft unless this is set. This keeps students' code in the container.
+ENV POWERSHELL_TELEMETRY_OPTOUT=1
+
 # install packages required to run the tests
 RUN apk add --no-cache jq coreutils
 RUN mkdir -p /root/.config/powershell/
