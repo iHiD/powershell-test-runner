@@ -55,7 +55,19 @@ The script sets `TERM=dumb`, which keeps colour codes out of PowerShell's error 
 PowerShell is interpreted, so the runner has no build script.
 `bin/run-program-tests.sh` tests the script with the programs in `program-tests`, and `bin/run-tests-in-docker.sh` runs it after the golden tests.
 
-`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test` and `programs.stdout`, separated by tabs.
+`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `programs.stdout` and `programs.executed_lines`, separated by tabs.
+
+While the program runs, the runner sends each line of `main.ps1` before it runs, as `@line_started` and the line.
+Before the next line starts, the runner sends each variable the line changed, as `@variable_changed`, the line, the name and the value, cut to 100 characters.
+A function's parameters are sent on the line it starts on, and the changes made by a function's last line are sent as it returns.
+After 10,000 lines the runner sends `@lines_stopped` and the line, and the program carries on without being traced.
+
+`bin/run-program.sh` runs `program/trace-lines.ps1` in place of `main.ps1`.
+It puts a breakpoint with an action on every line of `main.ps1`, then dot-sources `main.ps1`, so its output, error output and exit code are as before.
+The variables are the names `main.ps1` uses, as each line sees them.
+PowerShell also stops on a line that only opens or closes a block, such as `} else {`, and the runner doesn't send those lines.
+A `foreach` or `for` line is sent again each time its body starts over, with the variable the loop set.
+Several commands on one line are one run of it.
 
 [test-runners]: https://github.com/exercism/docs/tree/main/building/tooling/test-runners
 [golden]: https://ro-che.info/articles/2017-12-04-golden-tests
